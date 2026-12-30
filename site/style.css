@@ -1,0 +1,72 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#18181b);--ink:light-dark(#1c1b1f,#f4f2ee);--dim:light-dark(#5d5a63,#b3afb9);--line:light-dark(#dcd9d2,#3a383f);--soft:light-dark(#f4f2ec,#242328);--red:light-dark(#cf2018,#ff7468);--btn:#cf2018;--yel:#ffce2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1180px;margin:auto;padding-inline:max(16px,4vw)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0}h2{font-size:26px;line-height:1.15;margin:0 0 8px}h3{font-size:19px;line-height:1.25;margin:0}
+p{margin:0 0 12px;max-width:66ch}.dim{color:var(--dim)}.small{font-size:14px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);padding:8px 14px}
+button{font-weight:500;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--btn);border-color:var(--btn);color:#fff}
+:focus-visible{outline:3px solid #1769d2;outline-offset:2px}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}label input,label select{font-size:16px;font-weight:400}
+.sw{display:inline-block;width:22px;height:22px;border-radius:5px;border:1px solid #0004;flex:none;box-shadow:inset 0 -4px #0002}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--yel);color:#1c1b1f;padding-top:24px}
+nav{display:flex;gap:6px;margin-top:18px}
+nav a{padding:11px 18px;color:#1c1b1f;text-decoration:none;font-weight:500;border-radius:10px 10px 0 0;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding-block:28px 72px}
+#note{background:var(--soft);padding:10px 14px;border-radius:8px;margin-bottom:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+#drop{display:grid;place-content:center;justify-items:center;text-align:center;min-height:330px;border-radius:14px;padding:24px;color:#1c1b1f;background-color:#cfd3d6;background-image:radial-gradient(circle at 50% 50%,#dfe3e6 0 9px,#aeb4b9 9.5px 11px,#0000 11.5px);background-size:34px 34px}
+#card{background:#fff;border-radius:12px;padding:20px 24px;display:grid;gap:12px}#drop b{font-size:20px}#drop.over{outline:4px solid var(--btn)}
+.btn:focus-within{outline:3px solid #1769d2;outline-offset:2px}#card input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+#shot{position:relative;border-radius:10px;overflow:hidden}#shot canvas{display:block;width:100%}
+#dots i{position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #000,inset 0 0 0 1.5px #000}
+.photo{position:sticky;top:12px;align-self:start}@media(max-width:760px){.photo{position:static}}
+.f{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line)}
+.f.on{background:var(--soft)}.f .q{display:flex;align-items:center;gap:4px}.q button{width:44px;padding:0}.q b{min-width:2.2ch;text-align:center}
+.f .ed{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.ed input{flex:2 1 150px}.ed select{flex:1 1 130px}
+.pick{border:0;background:none;text-align:start;padding:4px;min-height:44px;font-weight:500}
+.chk{color:var(--red);font-size:14px;font-weight:500}
+.tools{margin-bottom:18px}.tools label:first-child{flex:1 1 200px}
+.grp{margin-top:24px}.grp h3{padding-bottom:8px;border-bottom:3px solid var(--yel)}
+.cols{columns:2;column-gap:32px}@media(max-width:760px){.cols{columns:1}}.cols .f{break-inside:avoid}
+#ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:22px}
+.idea{background:var(--soft);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px}.idea p{margin:0}.idea button{margin-top:auto;align-self:start}
+.look{border:0;background:var(--bg);border-radius:10px;padding:10px;height:210px;width:100%;display:grid;place-items:center;color:var(--dim)}.idea button.look{margin:0;align-self:stretch}.look svg{width:100%;height:190px;display:block}
+.thumb{width:64px;height:56px;flex:none}.thumb svg{width:100%;height:100%}
+#plan{margin-top:24px}#pic{background:var(--soft);border-radius:14px;padding:12px}#pic svg,#demo svg{display:block;width:100%;height:auto;max-height:420px}#demo svg{max-height:210px}
+.need{list-style:none;margin:12px 0;padding:0}.need li{display:flex;gap:10px;align-items:center;padding:5px 0}
+#warn ul{padding-left:20px;margin:4px 0}
+#saved{margin-top:36px}#saved div[data-id]{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}#saved span{flex:1}
+#v-settings>div{max-width:680px;margin-bottom:36px}#v-settings .row{margin-block:12px}
+nav{overflow-x:auto}nav a{flex:none}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1c1b1f;color:#fff;border-radius:10px;padding:8px 14px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 32px);z-index:9}
+#toast button{background:none;color:#ffce2b;border-color:#666}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:400}.check input{width:22px;height:22px;min-height:0;flex:none}
+.danger{color:var(--red)}
+.btn{display:grid;place-content:center;position:relative;min-height:52px;border-radius:8px;border:1.5px solid #1c1b1f;padding:8px 18px;font-size:16px;font-weight:500;cursor:pointer}
+.btn.go{background:var(--btn);border-color:var(--btn);color:#fff}
+button,label,a{touch-action:manipulation}
+/* No camera button where there is only a mouse: it would just open a file picker */
+@media(hover:hover) and (pointer:fine){#snap{display:none}}
+@media(max-width:760px){
+ header{padding-top:max(14px,env(safe-area-inset-top))}h1{font-size:28px}nav{margin-top:10px}main{padding-block:18px calc(72px + env(safe-area-inset-bottom))}
+ .in{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+ nav{justify-content:space-between}nav a{padding-inline:10px}
+ #drop{min-height:270px;padding:16px}.two{gap:18px}
+ /* The photo stays in view while you go down the list, so the dots can be seen */
+ .photo{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:8px;text-align:center}
+ #shot{display:inline-block;vertical-align:top}#shot canvas{width:auto;max-width:100%;max-height:34vh}
+ #work .row>*,#ask .row>*{flex:1 1 100%}#ask .row>label:nth-child(2),#ask .row>label:nth-child(3){flex:1 1 40%}
+ #work #scan,#work #stop,#work #again{flex:1 1 40%}
+ #keep{position:sticky;bottom:0;background:var(--bg);padding-block:10px calc(10px + env(safe-area-inset-bottom))}#keep button{flex:1 1 40%;padding-inline:8px}
+ #pic svg{max-height:44vh}
+ #steps{position:sticky;bottom:0;background:var(--bg);padding-block:10px calc(10px + env(safe-area-inset-bottom))}#steps button{flex:1 1 40%}
+ #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
+}
+@media(max-width:380px){nav{gap:0}nav a{padding-inline:8px;font-size:15px}}
