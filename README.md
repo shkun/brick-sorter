@@ -34,5 +34,6 @@ Run it with `python3 -m http.server -d site`. Test it with `pip install -r tests
 
 ## Later
 
+- Next: fuller step-by-step building guide, beyond the current numbered steps and drawings.
 - Sync between devices. Only `js/store.js` should need to change, plus a small server.
 - Better part identification with Brickognize, and part numbers checked against Rebrickable.
