@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src https://api.anthropic.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Brick sorter</title>
+<meta name="description" content="Scan a photo of loose bricks, sort them by part and color, and get custom build ideas with step-by-step drawings.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="in"><h1>Brick sorter</h1>
+<nav aria-label="Sections"><a href="#scan">Scan</a><a href="#bricks">My bricks <span id="tot"></span></a><a href="#build">Build</a><a href="#settings">Settings</a></nav></div></header>
+<main class="in"><p id="note" role="status" hidden></p>
+<section id="v-scan">
+ <div class="two" id="start"><div id="drop"><div id="card"><b>Add a photo of your bricks</b>
+  <label class="btn go" id="snap">Take a photo<input type="file" id="cam" accept="image/*" capture="environment"></label>
+  <label class="btn" id="choose">Choose a photo<input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label></div></div>
+ <div><h2>Spread them out first</h2><p>One layer, not touching, on a plain sheet in daylight. Shoot straight down. Up to about 100 pieces a photo gives the best count; scan the rest in batches and they add up.</p><div id="demo"></div><p class="small dim">Sample model, drawn the way your building steps will look.</p></div></div>
+ <div class="two" id="work" style="align-items:start" hidden>
+  <div class="photo"><div id="shot"><canvas id="cv"></canvas><div id="dots"></div></div></div>
+  <div><div class="row"><label>How closely to look<select id="depth"><option value="1">Quick, 1 look (under 25 pieces)</option><option value="2" selected>Careful, 4 looks</option><option value="3">Very careful, 9 looks</option></select></label>
+   <button class="go" id="scan">Find my bricks</button><button id="stop" hidden>Stop</button><button id="again">Another photo</button></div>
+   <p id="prog" class="dim" role="status" style="margin-top:12px"></p>
+   <div id="found"></div>
+   <div class="row" id="keep" style="margin-top:16px" hidden><button class="go" id="add">Add to my bricks</button><button id="replace">Replace my bricks</button></div></div>
+ </div>
+</section>
+<section id="v-bricks" hidden>
+ <div id="none"><h2>No bricks saved yet</h2><p>Scan a photo and the pieces you keep will be listed here by part and color.</p><button class="go" id="toscan">Scan a photo</button></div>
+ <div id="some"><div class="row tools"><label>Search<input id="find" type="search" placeholder="plate 1 x 2, red"></label><label>Group by<select id="by"><option value="kind">Part type</option><option value="color">Color</option></select></label><button id="csv">Download CSV</button></div>
+ <p id="sum"></p><div id="list"></div></div>
+</section>
+<section id="v-build" hidden>
+ <div id="ask"><h2>What could you make?</h2><p id="from"></p>
+ <div class="row"><label style="flex:1 1 200px">Theme, if you have one<input id="theme" placeholder="animals, space, a castle" maxlength="120"></label>
+ <label>Builder<select id="who"><option>Young kid</option><option selected>Older kid</option><option>Adult</option></select></label>
+ <label>Size<select id="size"><option value="6 to 15">Small, up to 15 pieces</option><option value="15 to 30" selected>Medium, 15 to 30</option><option value="30 to 50">Large, 30 to 50</option></select></label>
+ <button class="go" id="think">Suggest builds</button><button id="demoSet">Try with sample bricks</button></div></div>
+ <p id="bprog" class="dim" role="status" style="margin-top:14px"></p><button id="bstop" hidden>Stop</button>
+ <div id="ideas"></div>
+ <div id="plan" class="two" style="align-items:start" hidden><div id="pic"></div><div><h2 id="pt"></h2><p id="ps" class="dim"></p><p id="pn"></p><ul class="need" id="pl"></ul>
+  <div class="row" id="steps"><button id="prev">Back</button><button id="next" class="go">Next step</button><button id="savep">Save this build</button><button id="closep">Close</button></div>
+  <div id="warn" class="small" style="margin-top:16px"></div></div></div>
+ <div id="saved"></div>
+</section>
+<section id="v-settings" hidden>
+ <div><h2>Claude key</h2>
+  <p>Scanning and build ideas use the Claude API. That needs a key from <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>, billed by use and separate from a Claude subscription. Set a monthly spending limit there too.</p>
+  <p id="kstate"></p>
+  <form id="kform"><div class="row"><label style="flex:1 1 260px">API key<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."></label><button class="go">Save key</button><button type="button" id="kdel">Remove key</button></div>
+  <label class="check"><input type="checkbox" id="kkeep" checked>Remember it in this browser</label></form>
+  <p class="small dim">The key goes only to Anthropic, never to GitHub. Anyone who can use this browser profile could read it, so leave the box unchecked on a shared computer.</p>
+  <div class="row"><label>Model<select id="model"></select></label></div>
+  <p id="cost" class="small dim"></p></div>
+ <div><h2>Your saved bricks</h2><p>Your collection and builds live in this browser only. Clearing site data erases them, and Safari may remove them after a week without a visit. Download a backup now and then, or use one to move to another device.</p>
+  <div class="row"><button id="backup">Download backup</button><button id="restore">Restore from backup</button><input type="file" id="rfile" accept=".json,application/json" hidden></div></div>
+</section></main>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body></html>
