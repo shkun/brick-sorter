@@ -52,6 +52,8 @@
   <label class="check"><input type="checkbox" id="kkeep" checked>Remember it in this browser</label></form>
   <p class="small dim">The key goes only to Anthropic, never to GitHub. Anyone who can use this browser profile could read it, so leave the box unchecked on a shared computer.</p>
   <div class="row"><label>Model<select id="model"></select></label></div>
+  <label>Workspace ID, only if the app asks for it<input id="ws" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="wrkspc_..."></label>
+  <p class="small dim" style="margin-top:6px">Leave this empty for most keys. You can find the ID on the <a href="https://platform.claude.com/settings/workspaces" target="_blank" rel="noopener">Workspaces page</a>.</p>
   <p id="cost" class="small dim"></p></div>
  <div><h2>Your saved bricks</h2><p>Your collection and builds live in this browser only. Clearing site data erases them, and Safari may remove them after a week without a visit. Download a backup now and then, or use one to move to another device.</p>
   <div class="row"><button id="backup">Download backup</button><button id="restore">Restore from backup</button><input type="file" id="rfile" accept=".json,application/json" hidden></div></div>

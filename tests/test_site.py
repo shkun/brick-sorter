@@ -183,6 +183,15 @@ def test_no_key_and_model_and_cost(page, api, photo):
     page.click("nav a[href='#settings']"); expect(page.locator("#cost")).to_contain_text("$0.21")
 
 
+def test_key_that_needs_a_workspace(page, api, photo):
+    api.error = (400, {"type": "invalid_request_error", "message": "This API key is not scoped to a workspace, so this request must include the anthropic-workspace-id header"})
+    add_key(page); scan(page, photo, "1"); assert "Workspace ID" in page.inner_text("#prog")
+    assert "anthropic-workspace-id" not in api.calls[0][0]
+    api.error = None; page.click("nav a[href='#settings']"); page.fill("#ws", "wrkspc_01Abc"); page.press("#ws", "Tab")
+    page.reload(); scan(page, photo, "1")
+    assert "3 pieces found" in page.inner_text("#prog") and api.calls[-1][0]["anthropic-workspace-id"] == "wrkspc_01Abc"
+
+
 PHONES = ["iPhone SE", "iPhone 14", "Pixel 7"]
 
 

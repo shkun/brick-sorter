@@ -1,6 +1,6 @@
 // Talks to the Claude API straight from the browser, using the visitor's own key.
 // Never put a key in this file: everything in the repo is public.
-const K='brick-sorter:key',M='brick-sorter:model',S='brick-sorter:spent';
+const K='brick-sorter:key',M='brick-sorter:model',S='brick-sorter:spent',W='brick-sorter:workspace';
 // Dollars per million tokens, from platform.claude.com pricing, December 2026.
 export const MODELS={
  'claude-opus-5-6':{label:'Opus 5.6, most accurate',in:4,out:20},
@@ -11,9 +11,11 @@ const L=()=>localStorage,T=()=>sessionStorage,key=()=>mem||get(T,K)||get(L,K);
 export const hasKey=()=>!!key(),keyEnd=()=>key().slice(-4);
 export function setKey(k,remember){mem=k;set(L,K,remember?k:'');set(T,K,remember?'':k)}
 export const model=()=>MODELS[get(L,M)]?get(L,M):'claude-opus-5-6',setModel=m=>set(L,M,m);
+// Only needed for a key that isn't tied to one workspace.
+export const workspace=()=>get(L,W),setWorkspace=w=>set(L,W,w);
 export const spent=()=>+get(L,S)||0;
 const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no({code:'other'});r.readAsDataURL(blob)});
-const codeFor=(status,type,msg='')=>/credit balance/i.test(msg)?'no_credit':status===401||type==='authentication_error'?'bad_key':status===403||status===404?'no_model':status===429||type==='rate_limit_error'?'rate_limited':status===529||type==='overloaded_error'?'overloaded':'other';
+const codeFor=(status,type,msg='')=>/credit balance/i.test(msg)?'no_credit':/anthropic-workspace-id/i.test(msg)?'need_workspace':status===401||type==='authentication_error'?'bad_key':status===403||status===404?'no_model':status===429||type==='rate_limit_error'?'rate_limited':status===529||type==='overloaded_error'?'overloaded':'other';
 export function parse(t){t=t.trim();const tries=[t,/```(?:json)?\s*([\s\S]*?)```/.exec(t)?.[1]],i=t.search(/[[{]/),j=Math.max(t.lastIndexOf(']'),t.lastIndexOf('}'));if(i>=0&&j>i)tries.push(t.slice(i,j+1));
  for(const x of tries)if(x)try{return JSON.parse(x)}catch{}
  throw{code:'invalid_json'}}
@@ -24,7 +26,7 @@ export async function json(input,{image,signal}={}){
  if(image){const last=messages.at(-1);last.content=[{type:'image',source:{type:'base64',media_type:image.type,data:await b64(image)}},{type:'text',text:last.content}]}
  let text='',stop='',use={in:0,out:0};
  try{
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':key(),'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:id,max_tokens:64000,stream:true,messages})});
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':key(),'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true',...(workspace()?{'anthropic-workspace-id':workspace()}:{})},body:JSON.stringify({model:id,max_tokens:64000,stream:true,messages})});
   if(!r.ok){const e=(await r.json().catch(()=>null))?.error;throw{code:codeFor(r.status,e?.type,e?.message)}}
   const rd=r.body.getReader(),td=new TextDecoder();let buf='';
   for(;;){const{done,value}=await rd.read();buf+=done?td.decode():td.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();

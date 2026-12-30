@@ -17,6 +17,7 @@ Everything is in the browser's own storage, on one device. Nothing is sent anywh
 
 - `brick-sorter:v1`: your bricks and saved builds
 - `brick-sorter:key`: your API key (only until the tab closes if you uncheck "Remember it")
+- `brick-sorter:workspace`: workspace ID, only for keys that need one
 - `brick-sorter:model`, `brick-sorter:spent`: model choice and estimated spending
 
 All sites under `shkun.github.io` share browser storage, so only host code you trust there. Clearing site data erases the collection, so use **Settings → Download backup**.

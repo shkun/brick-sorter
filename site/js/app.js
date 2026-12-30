@@ -16,7 +16,7 @@ function setPart(p){if(p.qty>0)parts.set(p.id,p);else parts.delete(p.id);put('pa
 const reload=()=>{const d=store.load();parts=d.parts;builds=d.builds};
 reload();if(!store.works)note('This browser is blocking storage, so your bricks will be gone when you close the page.');
 store.onOtherTab(()=>{reload();render()});
-const fail=e=>({cancelled:'Stopped.',no_key:'Add your Claude API key in Settings first.',bad_key:'Claude didn’t accept that API key. Check it in Settings.',no_credit:'Your Claude API account is out of credit. Add some at platform.claude.com.',rate_limited:'Too many requests just now. Wait a minute and try again.',overloaded:'Claude is busy right now. Try again in a minute.',offline:'Couldn’t reach Claude. Check your internet connection.',too_long:'The answer ran too long and was cut off. Use a closer look, or a smaller size.',invalid_json:'The answer came back garbled. Try again, or use a closer look for a crowded photo.',refused:'Claude declined that one. Try a different photo or theme.',no_model:'Your API key can’t use that model. Pick another in Settings.'})[e?.code]||'Something went wrong reaching Claude. Try again.';
+const fail=e=>({cancelled:'Stopped.',no_key:'Add your Claude API key in Settings first.',bad_key:'Claude didn’t accept that API key. Check it in Settings.',need_workspace:'Your key works across workspaces, so Claude needs to know which to use. Open Settings and fill in Workspace ID.',no_credit:'Your Claude API account is out of credit. Add some at platform.claude.com.',rate_limited:'Too many requests just now. Wait a minute and try again.',overloaded:'Claude is busy right now. Try again in a minute.',offline:'Couldn’t reach Claude. Check your internet connection.',too_long:'The answer ran too long and was cut off. Use a closer look, or a smaller size.',invalid_json:'The answer came back garbled. Try again, or use a closer look for a crowded photo.',refused:'Claude declined that one. Try a different photo or theme.',no_model:'Your API key can’t use that model. Pick another in Settings.'})[e?.code]||'Something went wrong reaching Claude. Try again.';
 
 // Keep the phone awake while Claude works: a sleeping phone drops the connection.
 let awake=null;async function stayAwake(on){try{if(on)awake=await navigator.wakeLock?.request('screen');else{await awake?.release();awake=null}}catch{}}
@@ -113,10 +113,11 @@ function go(){const v=['scan','bricks','build','settings'].includes(location.has
 addEventListener('hashchange',go);
 
 // ---- settings
-function settings(){const k=claude.hasKey();$('kstate').textContent=k?`A key is saved, ending in ${claude.keyEnd()}.`:'No key saved yet.';$('kdel').hidden=!k;$('model').value=claude.model();const u=claude.spent();$('cost').textContent=u?`About $${u<.01?'0.01':u.toFixed(2)} used in this browser so far, estimated from list prices. Your API account shows the exact amount.`:'An estimate of what you’ve spent will show here.'}
+function settings(){const k=claude.hasKey();$('kstate').textContent=k?`A key is saved, ending in ${claude.keyEnd()}.`:'No key saved yet.';$('kdel').hidden=!k;$('model').value=claude.model();if(document.activeElement!==$('ws'))$('ws').value=claude.workspace();const u=claude.spent();$('cost').textContent=u?`About $${u<.01?'0.01':u.toFixed(2)} used in this browser so far, estimated from list prices. Your API account shows the exact amount.`:'An estimate of what you’ve spent will show here.'}
 $('model').innerHTML=Object.entries(claude.MODELS).map(([id,m])=>`<option value="${id}">${esc(m.label)}</option>`).join('');
 $('model').onchange=e=>claude.setModel(e.target.value);
 $('kform').onsubmit=e=>{e.preventDefault();const k=$('key').value.trim();if(!/^sk-ant-\S{10,}$/.test(k))return toast('That doesn’t look like a Claude API key. It starts with sk-ant-');claude.setKey(k,$('kkeep').checked);$('key').value='';settings();toast('Key saved')};
+$('ws').onchange=e=>{const w=e.target.value.trim();if(w&&!/^wrkspc_\w+$/.test(w))return toast('A workspace ID starts with wrkspc_');claude.setWorkspace(w);toast(w?'Workspace ID saved':'Workspace ID removed')};
 $('kdel').onclick=()=>{claude.setKey('');settings();toast('Key removed')};
 $('backup').onclick=()=>download('brick-sorter-backup.json',store.backup(),'application/json');
 $('restore').onclick=()=>$('rfile').click();
