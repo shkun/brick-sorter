@@ -57,12 +57,12 @@ class Api:
             assert max(im.size) <= 2576 and f"({im.width} x {im.height} pixels)" in c[1]["text"]
             return [x for x in ({"name": "Brick 2 x 4", "part": "3001", "color": "Red", "sure": True, "spots": f["Red"]},
                                 {"name": "Plate 2 x 2", "part": "3022", "color": "blue", "sure": False, "spots": f["Blue"]}) if x["spots"]]
-        if c.startswith("You design"):
-            return [{"title": "Tower <img src=x>", "pitch": "Tall", "level": "Easy", "uses": [{"id": "brick-2-x-4-red", "qty": 3}]}]
-        good = {"steps": [{"note": "Base", "bricks": [{"id": "plate-4-x-6-green", "x": 0, "y": 0, "z": 0}]},
-                          {"note": "Red", "bricks": [{"id": "brick-2-x-4-red", "x": 0, "y": 0, "z": 1}, {"id": "brick-2-x-4-red", "x": 2, "y": 0, "z": 1}]},
-                          {"note": "Across", "bricks": [{"id": "brick-2-x-4-yellow", "x": 0, "y": 1, "z": 4, "turn": True}]}]}
-        if len(body["messages"]) == 1: good["steps"][2]["bricks"][0]["z"] = 3  # overlaps, so the page must ask for a fix
+        def tower(z): return [{"note": "Base", "bricks": [["plate-4-x-6-green", 0, 0, 0, 0]]},
+                              {"note": "Red", "bricks": [["brick-2-x-4-red", 0, 0, 1, 0], ["brick-2-x-4-red", 2, 0, 1, 0]]},
+                              {"note": "Across", "bricks": [["brick-2-x-4-yellow", 0, 1, z, 1]]}]
+        if c.startswith("You design"):  # the second idea overlaps itself, so the page must have it fixed
+            return [{"title": "Tower <img src=x>", "pitch": "Tall", "level": "Easy", "steps": tower(4)}, {"title": "Wobbly", "pitch": "Odd", "level": "Easy", "steps": tower(3)}]
+        good = {"steps": tower(4)}
         return good
     def handle(self, route):
         rq = route.request
@@ -150,13 +150,27 @@ def test_csv(page, photo):
     assert Path(d.value.path()).read_text() == "Part,Color,Quantity\n3001,4,2\n3022,1,1\n"
 
 
-def test_design_is_checked_fixed_and_saved(page, api):
-    add_key(page); page.click("nav a[href='#build']"); page.click("#demoSet"); page.click("#think"); page.click("#ideas button")
-    page.wait_for_selector("#plan:not([hidden])"); assert "overlaps" in api.calls[-1][1]["messages"][2]["content"]
-    assert "Checked:" in page.inner_text("#warn") and page.locator("#ideas img").count() == 0
+def ideas(p):
+    add_key(p); p.click("nav a[href='#build']"); p.click("#demoSet"); p.click("#think"); p.wait_for_selector(".idea")
+
+
+def test_every_idea_has_a_picture(page):
+    ideas(page); assert page.locator(".idea .look svg").count() == 2 and page.locator("#ideas img").count() == 0
+    t = page.locator(".idea").all_inner_texts(); assert "4 pieces. Checked and ready" in t[0] and "Rough picture" in t[1]
+
+
+def test_ready_idea_opens_without_asking_again(page, api):
+    ideas(page); page.locator(".look").first.click(); page.wait_for_selector("#plan:not([hidden])"); assert len(api.calls) == 1
     for _ in range(3): page.click("#next")
     assert "4 pieces" in page.inner_text("#ps"); page.click("#savep"); page.reload()
+    assert page.locator("#saved .thumb svg").count() == 1
     page.click("#saved button[data-a=open]"); assert "Step 1 of 3" in page.inner_text("#ps")
+
+
+def test_rough_idea_is_fixed_first(page, api):
+    ideas(page); page.locator(".idea .go").nth(1).click(); page.wait_for_selector("#plan:not([hidden])")
+    assert len(api.calls) == 2 and "overlaps" in api.calls[-1][1]["messages"][2]["content"]
+    assert "Checked:" in page.inner_text("#warn") and "Rough" not in page.inner_text("#ideas")
 
 
 def test_key_can_be_kept_for_this_visit_only(page):
@@ -218,7 +232,7 @@ def test_phone_whole_trip(phone, api, photo):
     p.locator("#f0").tap(); p.locator("#f1").scroll_into_view_if_needed(); assert fits() == (True, [])
     top = p.evaluate("document.querySelector('#dots i').getBoundingClientRect().top"); assert 0 <= top < p.viewport_size["height"]
     p.locator("#add").tap(); p.wait_for_selector("#some:not([hidden])"); assert fits() == (True, [])
-    p.click("nav a[href='#build']"); p.click("#demoSet"); p.locator("#think").tap(); p.click("#ideas button"); p.wait_for_selector("#plan:not([hidden])")
+    p.click("nav a[href='#build']"); p.click("#demoSet"); p.locator("#think").tap(); p.locator(".idea .go").first.click(); p.wait_for_selector("#plan:not([hidden])")
     assert fits() == (True, []); p.locator("#next").tap(); assert "Step 2" in p.inner_text("#ps")
 
 
